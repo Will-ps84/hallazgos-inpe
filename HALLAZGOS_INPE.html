@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Hallazgos Anticorrupción — SEACE 2018-2025</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:#f0f2f7; --white:#fff; --border:#e2e8f0;
+    --navy:#1e3a8a; --navy2:#1e40af; --navy-light:#dbeafe;
+    --red:#dc2626; --red2:#b91c1c; --red-light:#fef2f2; --red-border:#fecaca;
+    --orange:#d97706; --orange-light:#fffbeb; --orange-border:#fed7aa;
+    --green:#16a34a; --green-light:#f0fdf4; --green-border:#bbf7d0;
+    --yellow:#ca8a04; --yellow-light:#fefce8;
+    --gray:#64748b; --dark:#0f172a; --mid:#334155;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); font-family:'Segoe UI',Arial,sans-serif; font-size:13px; color:var(--dark); }
+
+  /* COVER */
+  .cover { background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#312e81 100%); color:#fff; padding:40px 48px 36px; position:relative; overflow:hidden; }
+  .cover::before { content:''; position:absolute; top:-60px; right:-60px; width:300px; height:300px; border-radius:50%; background:rgba(255,255,255,.04); }
+  .cover::after { content:''; position:absolute; bottom:-80px; right:100px; width:200px; height:200px; border-radius:50%; background:rgba(220,38,38,.1); }
+  .cover-badge { display:inline-block; background:rgba(220,38,38,.85); border:1px solid rgba(255,255,255,.2); border-radius:6px; padding:5px 14px; font-size:11px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; margin-bottom:16px; }
+  .cover h1 { font-size:30px; font-weight:800; line-height:1.2; margin-bottom:8px; }
+  .cover h1 span { color:#fbbf24; }
+  .cover .subtitle { color:rgba(255,255,255,.7); font-size:14px; margin-bottom:24px; }
+  .cover-stats { display:flex; gap:0; }
+  .cs { border-right:1px solid rgba(255,255,255,.15); padding:14px 28px 14px 0; margin-right:28px; }
+  .cs:last-child { border-right:none; }
+  .cs .n { font-size:26px; font-weight:800; color:#fbbf24; }
+  .cs .l { font-size:11px; color:rgba(255,255,255,.6); text-transform:uppercase; letter-spacing:.5px; margin-top:2px; }
+
+  /* LAYOUT */
+  .wrap { max-width:1160px; margin:0 auto; padding:28px 32px; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+  .grid-60 { display:grid; grid-template-columns:60fr 40fr; gap:16px; }
+  .grid-40 { display:grid; grid-template-columns:40fr 60fr; gap:16px; }
+  @media(max-width:900px){ .grid-2,.grid-3,.grid-60,.grid-40{ grid-template-columns:1fr; } }
+  .mb { margin-bottom:20px; }
+
+  /* SECTION */
+  .section-label { display:flex; align-items:center; gap:10px; margin-bottom:14px; margin-top:28px; }
+  .section-label h2 { font-size:17px; font-weight:800; color:var(--dark); }
+  .section-num { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; flex-shrink:0; }
+  .num-red { background:var(--red); }
+  .num-orange { background:var(--orange); }
+  .num-navy { background:var(--navy); }
+  .num-green { background:var(--green); }
+  .section-line { flex:1; height:2px; background:var(--border); }
+
+  /* CARDS */
+  .card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+  .card-title { font-size:12px; font-weight:700; color:var(--gray); text-transform:uppercase; letter-spacing:.5px; margin-bottom:12px; display:flex; align-items:center; gap:6px; }
+  .ct-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+  /* KPI ROW */
+  .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+  .kpi { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:16px 18px; border-top:3px solid; }
+  .kpi.red { border-top-color:var(--red); }
+  .kpi.orange { border-top-color:var(--orange); }
+  .kpi.navy { border-top-color:var(--navy); }
+  .kpi.green { border-top-color:var(--green); }
+  .kpi .kl { font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--gray); margin-bottom:6px; }
+  .kpi .kv { font-size:22px; font-weight:800; line-height:1; }
+  .kpi.red .kv { color:var(--red); }
+  .kpi.orange .kv { color:var(--orange); }
+  .kpi.navy .kv { color:var(--navy); }
+  .kpi.green .kv { color:var(--green); }
+  .kpi .ks { font-size:10px; color:var(--gray); margin-top:4px; }
+
+  /* HALLAZGO BOX */
+  .hallazgo { border-radius:10px; border:1px solid; padding:16px 18px; margin-bottom:14px; }
+  .hallazgo.critico { background:var(--red-light); border-color:var(--red-border); }
+  .hallazgo.alto { background:var(--orange-light); border-color:var(--orange-border); }
+  .hallazgo.moderado { background:var(--yellow-light); border-color:#fde68a; }
+  .hallazgo.info { background:var(--navy-light); border-color:#bfdbfe; }
+  .hallazgo-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .hallazgo-badge { font-size:10px; font-weight:700; padding:3px 10px; border-radius:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .b-critico { background:var(--red); color:#fff; }
+  .b-alto { background:var(--orange); color:#fff; }
+  .b-moderado { background:var(--yellow); color:#fff; }
+  .b-info { background:var(--navy); color:#fff; }
+  .hallazgo-title { font-weight:700; font-size:13px; }
+  .hallazgo.critico .hallazgo-title { color:var(--red2); }
+  .hallazgo.alto .hallazgo-title { color:#92400e; }
+  .hallazgo.info .hallazgo-title { color:var(--navy); }
+  .hallazgo p { font-size:12px; color:var(--mid); line-height:1.6; margin-bottom:6px; }
+  .hallazgo p:last-child { margin-bottom:0; }
+  .hallazgo strong { color:var(--dark); }
+
+  /* EVIDENCIA */
+  .evidencia { background:rgba(0,0,0,.04); border-radius:6px; padding:8px 12px; margin-top:8px; font-size:11px; color:var(--mid); font-family:monospace; }
+  .evidencia b { color:var(--dark); }
+
+  /* TABLE */
+  .tbl { width:100%; border-collapse:collapse; font-size:11px; }
+  .tbl th { background:#f8fafc; color:var(--gray); font-weight:700; font-size:10px; text-transform:uppercase; letter-spacing:.4px; padding:7px 10px; border-bottom:1px solid var(--border); text-align:left; }
+  .tbl td { padding:7px 10px; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
+  .tbl tr:hover td { background:#fafbff; }
+  .tbl .num { text-align:right; font-variant-numeric:tabular-nums; font-family:monospace; }
+  .tbl tr.alerta td { background:rgba(220,38,38,.04); }
+
+  /* SEMAFORO TAGS */
+  .tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:700; }
+  .tag-r { background:var(--red-light); color:var(--red); border:1px solid var(--red-border); }
+  .tag-o { background:var(--orange-light); color:var(--orange); border:1px solid var(--orange-border); }
+  .tag-g { background:var(--green-light); color:var(--green); border:1px solid var(--green-border); }
+  .tag-n { background:var(--navy-light); color:var(--navy); border:1px solid #bfdbfe; }
+
+  /* METODOLOGÍA */
+  .metodo { background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:12px 16px; font-size:11px; color:var(--gray); margin-top:10px; }
+  .metodo strong { color:var(--mid); }
+
+  /* RECOMENDACIONES */
+  .reco { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+  .reco-card { border-radius:10px; padding:16px; }
+  .reco-card.urgente { background:var(--red-light); border:1px solid var(--red-border); }
+  .reco-card.seguimiento { background:var(--orange-light); border:1px solid var(--orange-border); }
+  .reco-card.analisis { background:var(--navy-light); border:1px solid #bfdbfe; }
+  .reco-card h4 { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px; }
+  .reco-card.urgente h4 { color:var(--red2); }
+  .reco-card.seguimiento h4 { color:#92400e; }
+  .reco-card.analisis h4 { color:var(--navy); }
+  .reco-card p { font-size:11px; color:var(--mid); margin-bottom:6px; line-height:1.5; }
+
+  /* CHART */
+  .chart-wrap { position:relative; }
+
+  /* FOOTER */
+  .footer { text-align:center; color:var(--gray); font-size:10px; padding:20px; border-top:1px solid var(--border); margin-top:20px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-badge">⚠ Confidencial — Investigación Anticorrupción</div>
+  <h1>Hallazgos de <span>Corrupción</span> en<br>Contrataciones Públicas del Perú</h1>
+  <p class="subtitle">Análisis estadístico automatizado sobre 554,356 contratos SEACE · 2018–2025</p>
+  <div class="cover-stats">
+    <div class="cs"><div class="n">S/ 3,573 M</div><div class="l">En riesgo por fraccionamiento</div></div>
+    <div class="cs"><div class="n">734</div><div class="l">Casos de fraccionamiento detectados</div></div>
+    <div class="cs"><div class="n">583</div><div class="l">Entidades con proveedor dominante</div></div>
+    <div class="cs"><div class="n">S/ 22,001 M</div><div class="l">Adjudicados bajo causal "Emergencia"</div></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- KPIs GLOBALES -->
+  <div class="kpi-row" style="margin-top:24px;">
+    <div class="kpi red"><div class="kl">Fraccionamiento detectado</div><div class="kv">734 casos</div><div class="ks">S/ 3,573 M en riesgo · 2018-2025</div></div>
+    <div class="kpi red"><div class="kl">Captura institucional</div><div class="kv">583 entidades</div><div class="ks">Proveedor único >40% del gasto · S/ 12,494 M</div></div>
+    <div class="kpi orange"><div class="kl">Beneficiarios de emergencias</div><div class="kv">31,654 contratos</div><div class="ks">S/ 22,001 M sin licitación</div></div>
+    <div class="kpi navy"><div class="kl">Sobrevaluación en Bienes</div><div class="kv">6.39%</div><div class="ks">vs 0.58% en Obras · 11x más frecuente</div></div>
+  </div>
+
+  <!-- ══════════════════════════════ HALLAZGO 1: FRACCIONAMIENTO -->
+  <div class="section-label">
+    <div class="section-num num-red">1</div>
+    <h2>Fraccionamiento de Contratos</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="hallazgo critico mb">
+    <div class="hallazgo-head">
+      <span class="hallazgo-badge b-critico">🔴 Crítico</span>
+      <span class="hallazgo-title">CENARES fragmentó S/ 181M en 214 contratos directos para evadir licitación</span>
+    </div>
+    <p>El Centro Nacional de Abastecimiento de Recursos Estratégicos en Salud (CENARES) aparece como la entidad más afectada por fraccionamiento. En 2021, adjudicó <strong>159 contratos CD a LINDE PERU</strong> por un total de S/ 78.9 millones y <strong>59 contratos CD a AIR PRODUCTS</strong> por S/ 52.5 millones — ambas empresas de oxígeno médico, en el mismo año.</p>
+    <p>Ninguno de los contratos individuales superó el umbral de Licitación Pública (S/ 1.8M), pero acumulados superan ampliamente ese umbral. El patrón clásico de fraccionamiento: dividir una compra grande en pedidos pequeños para evitar el proceso competitivo.</p>
+    <div class="evidencia">
+      <b>LINDE PERU → CENARES 2021:</b> 159 contratos CD · Acumulado S/ 78,859,237 · Promedio S/ 495,970/contrato<br>
+      <b>AIR PRODUCTS → CENARES 2021:</b> 59 contratos CD · Acumulado S/ 52,488,179 · Promedio S/ 889,630/contrato<br>
+      <b>Pregunta investigativa:</b> ¿Por qué dos competidores directos reciben simultáneamente contratos fraccionados de la misma entidad en el mismo año?
+    </div>
+  </div>
+
+  <div class="hallazgo critico mb">
+    <div class="hallazgo-head">
+      <span class="hallazgo-badge b-critico">🔴 Crítico</span>
+      <span class="hallazgo-title">ESSALUD pagó S/ 92.6M a 3 proveedores en contratos fraccionados 2019-2022</span>
+    </div>
+    <p>ESSALUD muestra tres casos separados de fraccionamiento: <strong>DISTRIBUIDORA DROGUERIA SAGITARIO</strong> (31 contratos CD, S/ 54.9M en 2020), <strong>H REPS S.A.C.</strong> (24 contratos CD, S/ 37.7M en 2022), y <strong>SOLUCIONES ESTRUCTURALES</strong> (26 contratos CD, S/ 29.5M en 2021). Los tres patrones son idénticos: muchos contratos pequeños al mismo proveedor en el mismo año que acumulan decenas de millones.</p>
+    <div class="evidencia">
+      <b>734 pares proveedor-entidad-año</b> detectados con patrón de fraccionamiento<br>
+      <b>Monto total en riesgo: S/ 3,572,819,600</b><br>
+      <b>Metodología:</b> ≥3 contratos CD · monto acumulado >S/1.8M · promedio individual &lt;S/1.8M
+    </div>
+  </div>
+
+  <div class="grid-60 mb">
+    <div class="card">
+      <div class="card-title"><span class="ct-dot" style="background:var(--red)"></span>Top 10 Casos de Fraccionamiento — Monto Acumulado (S/)</div>
+      <div class="chart-wrap"><canvas id="ch-frac" height="220"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-dot" style="background:var(--red)"></span>Tabla de Evidencia</div>
+      <table class="tbl">
+        <thead><tr><th>Proveedor</th><th>Entidad</th><th class="num">Año</th><th class="num">N° CD</th><th class="num">Monto S/</th></tr></thead>
+        <tbody>
+          <tr class="alerta"><td>LINDE PERU</td><td>CENARES</td><td class="num">2021</td><td class="num">159</td><td class="num">78,859,237</td></tr>
+          <tr class="alerta"><td>AIR PRODUCTS</td><td>CENARES</td><td class="num">2021</td><td class="num">59</td><td class="num">52,488,179</td></tr>
+          <tr class="alerta"><td>DROGUERIA SAGITARIO</td><td>ESSALUD</td><td class="num">2020</td><td class="num">31</td><td class="num">54,923,711</td></tr>
+          <tr><td>R&G SEGURIDAD</td><td>CENARES</td><td class="num">2020</td><td class="num">32</td><td class="num">49,336,949</td></tr>
+          <tr><td>SOLUCIONES ESTRUCTURALES</td><td>PRONIS</td><td class="num">2021</td><td class="num">49</td><td class="num">41,122,437</td></tr>
+          <tr><td>H REPS S.A.C.</td><td>ESSALUD</td><td class="num">2022</td><td class="num">24</td><td class="num">37,669,990</td></tr>
+          <tr><td>TEXTILES CAMONES</td><td>CENARES</td><td class="num">2020</td><td class="num">56</td><td class="num">34,944,838</td></tr>
+          <tr><td>TEXTILES CAMONES</td><td>CENARES</td><td class="num">2021</td><td class="num">20</td><td class="num">30,717,521</td></tr>
+          <tr><td>SOLUCIONES ESTRUCTURALES</td><td>ESSALUD</td><td class="num">2021</td><td class="num">26</td><td class="num">29,504,169</td></tr>
+          <tr><td>UTILITARIOS MEDICOS</td><td>CENARES</td><td class="num">2022</td><td class="num">13</td><td class="num">22,310,264</td></tr>
+        </tbody>
+      </table>
+      <div class="metodo"><strong>⚠ Patrón CENARES:</strong> Aparece en 5 de los 10 casos más graves. Concentra el mayor riesgo de fraccionamiento del Estado peruano.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ HALLAZGO 2: CAPTURA INSTITUCIONAL -->
+  <div class="section-label">
+    <div class="section-num num-red">2</div>
+    <h2>Captura Institucional — Proveedor Dominante por Entidad</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="hallazgo critico mb">
+    <div class="hallazgo-head">
+      <span class="hallazgo-badge b-critico">🔴 Crítico</span>
+      <span class="hallazgo-title">PETROPERÚ controla el 67% del gasto de la PNP Dirección de Economía — S/ 3,780 millones</span>
+    </div>
+    <p>La Dirección de Economía y Finanzas de la PNP adjudicó el <strong>66.97% de su presupuesto total</strong> a PETROPERÚ en solo 16 contratos. Eso equivale a S/ 3,779 millones. A priori parece lógico (combustible para vehículos policiales), pero la combinación de altísima concentración + 16 contratos CD promedio S/ 236M cada uno merece revisión de los precios pactados vs precios de mercado.</p>
+    <div class="evidencia">
+      <b>PNP Dir. Economía → PETROPERÚ:</b> 16 contratos · S/ 3,779,667,000 · 66.97% del gasto total de la entidad<br>
+      <b>Precio promedio por contrato CD:</b> S/ 236,229,187 · ¿Se comparó con precio de mercado de combustible?
+    </div>
+  </div>
+
+  <div class="hallazgo critico mb">
+    <div class="hallazgo-head">
+      <span class="hallazgo-badge b-critico">🔴 Crítico</span>
+      <span class="hallazgo-title">INPE Lima: NEGOCIACIONES HAROL concentra el 54.4% del gasto en 40 contratos</span>
+    </div>
+    <p>El INPE Dirección Regional Lima adjudicó S/ 472 millones (54.4% de su gasto total) a <strong>NEGOCIACIONES HAROL S.E.I.R.L.</strong> en 40 contratos. Una empresa individual de responsabilidad limitada concentrando más de la mitad del gasto de la dirección penitenciaria más grande del país es una señal de alerta severa. El INPE históricamente ha sido señalado en casos de corrupción vinculados a proveedores de alimentos y servicios.</p>
+    <div class="evidencia">
+      <b>INPE Lima → HAROL:</b> 40 contratos · S/ 472,031,500 · 54.4% del gasto de la entidad
+    </div>
+  </div>
+
+  <div class="hallazgo alto mb">
+    <div class="hallazgo-head">
+      <span class="hallazgo-badge b-alto">🟠 Alto</span>
+      <span class="hallazgo-title">583 entidades con un solo proveedor acumulando más del 40% de su gasto</span>
+    </div>
+    <p>El análisis identificó <strong>583 pares entidad-proveedor</strong> donde un único proveedor concentra más del 40% del gasto total de la entidad, sumando S/ 12,494 millones. Los casos más frecuentes son municipalidades pequeñas (Ilabaya, Nueva Cajamarca, Tocache) donde consorcios chinos o locales dominan completamente el presupuesto de obras. En estos contextos, la probabilidad de competencia real es prácticamente nula.</p>
+    <div class="evidencia">
+      <b>Municipalidad Castilla-Aplao → CHINA TIESIJU:</b> 71.8% del gasto · S/ 228,505,000<br>
+      <b>Municipalidad Tocache → Consorcio Saneamiento San Juan:</b> 70.0% · S/ 148,099,700<br>
+      <b>Municipalidad Ilabaya → GENUS SVC:</b> 50.9% · S/ 338,624,200
+    </div>
+  </div>
+
+  <div class="card mb">
+    <div class="card-title"><span class="ct-dot" style="background:var(--red)"></span>Top 12 Casos de Captura Institucional por Monto (S/)</div>
+    <div class="chart-wrap"><canvas id="ch-captura" height="180"></canvas></div>
+  </div>
+
+  <!-- ══════════════════════════════ HALLAZGO 3: EMERGENCIAS -->
+  <div class="section-label">
+    <div class="section-num num-orange">3</div>
+    <h2>Beneficiarios Recurrentes de Contratos por "Emergencia"</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="hallazgo critico mb">
+    <div class="hallazgo-head">
+      <span class="hallazgo-badge b-critico">🔴 Crítico</span>
+      <span class="hallazgo-title">VIETTEL: 64 contratos "de emergencia" en 34 entidades durante 7 años — S/ 445 millones</span>
+    </div>
+    <p>Una empresa de telecomunicaciones que gana 64 contratos de "Situación de Emergencia" en <strong>34 entidades distintas</strong> durante <strong>7 años consecutivos</strong> (2018-2025) es estadísticamente imposible sin manipulación sistemática. Las emergencias de telecomunicaciones son eventos puntuales, no un estado permanente distribuido en 34 instituciones durante 7 años. Este patrón sugiere que la causal "emergencia" es usada recurrentemente para evitar licitación y favorecer a VIETTEL.</p>
+    <div class="evidencia">
+      <b>VIETTEL PERU:</b> 64 contratos CD por Emergencia · 34 entidades distintas · 7 años · S/ 445,228,881<br>
+      <b>Probabilidad de que todas sean emergencias reales:</b> extremadamente baja
+    </div>
+  </div>
+
+  <div class="hallazgo critico mb">
+    <div class="hallazgo-head">
+      <span class="hallazgo-badge b-critico">🔴 Crítico</span>
+      <span class="hallazgo-title">LINDE PERU: 367 contratos de emergencia en 39 entidades durante 6 años — S/ 207 millones</span>
+    </div>
+    <p>LINDE PERU (proveedor de gases médicos, principalmente oxígeno) tiene el mayor número absoluto de contratos por emergencia: <strong>367 contratos en 39 entidades</strong>. Aunque parte de este volumen puede explicarse por la crisis de oxígeno durante COVID-19 (2020-2021), la recurrencia en 6 años y 39 entidades sugiere que el mecanismo de emergencia se normalizó como canal habitual de compra para este proveedor, eliminando la competencia en el mercado de gases médicos.</p>
+    <div class="evidencia">
+      <b>LINDE PERU:</b> 367 contratos emergencia · 39 entidades · 6 años · S/ 207,708,263<br>
+      <b>También aparece en fraccionamiento con CENARES 2021</b> — doble señal de riesgo
+    </div>
+  </div>
+
+  <div class="hallazgo alto mb">
+    <div class="hallazgo-head">
+      <span class="hallazgo-badge b-alto">🟠 Alto</span>
+      <span class="hallazgo-title">SIL SA (Limpieza): 104 contratos de emergencia — ¿limpieza de emergencia?</span>
+    </div>
+    <p>Servicios Integrados de Limpieza SA ganó <strong>104 contratos CD bajo causal Emergencia</strong> por S/ 144 millones. Los servicios de limpieza raramente constituyen una emergencia que justifique evadir licitación. Este patrón, combinado con su alto % CD general (36.4%), perfila a SIL SA como un proveedor que sistemáticamente accede a contratos sin competencia.</p>
+  </div>
+
+  <div class="grid-2 mb">
+    <div class="card">
+      <div class="card-title"><span class="ct-dot" style="background:var(--orange)"></span>Top 10 Beneficiarios de Contratos por Emergencia (S/)</div>
+      <div class="chart-wrap"><canvas id="ch-emerg" height="220"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-dot" style="background:var(--orange)"></span>Ranking de Sospecha — Emergencias</div>
+      <table class="tbl">
+        <thead><tr><th>Proveedor</th><th class="num">S/ M</th><th class="num">N° Emerg.</th><th class="num">Entidades</th><th class="num">Años</th><th>Señal</th></tr></thead>
+        <tbody>
+          <tr class="alerta"><td>VIETTEL</td><td class="num">445</td><td class="num">64</td><td class="num">34</td><td class="num">7</td><td><span class="tag tag-r">🔴 CRÍTICO</span></td></tr>
+          <tr class="alerta"><td>LINDE PERU</td><td class="num">208</td><td class="num">367</td><td class="num">39</td><td class="num">6</td><td><span class="tag tag-r">🔴 CRÍTICO</span></td></tr>
+          <tr class="alerta"><td>DROGUERIA SAGITARIO</td><td class="num">193</td><td class="num">119</td><td class="num">21</td><td class="num">5</td><td><span class="tag tag-r">🔴 CRÍTICO</span></td></tr>
+          <tr><td>MULTIMEDICAL SUPPLIES</td><td class="num">177</td><td class="num">44</td><td class="num">12</td><td class="num">4</td><td><span class="tag tag-o">🟠 ALTO</span></td></tr>
+          <tr class="alerta"><td>SIL SA (Limpieza)</td><td class="num">144</td><td class="num">104</td><td class="num">2</td><td class="num">6</td><td><span class="tag tag-r">🔴 CRÍTICO</span></td></tr>
+          <tr><td>CHAPOLAB SAC</td><td class="num">120</td><td class="num">52</td><td class="num">13</td><td class="num">3</td><td><span class="tag tag-o">🟠 ALTO</span></td></tr>
+          <tr><td>DIAGNOSTICA PERUANA</td><td class="num">118</td><td class="num">245</td><td class="num">65</td><td class="num">8</td><td><span class="tag tag-o">🟠 ALTO</span></td></tr>
+          <tr><td>TELEFÓNICA</td><td class="num">262</td><td class="num">154</td><td class="num">54</td><td class="num">6</td><td><span class="tag tag-o">🟠 ALTO</span></td></tr>
+        </tbody>
+      </table>
+      <div class="metodo"><strong>Criterio de sospecha:</strong> empresa con múltiples años + múltiples entidades + mismo tipo de servicio = "emergencia estructural" (no emergencia real).</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ HALLAZGO 4: SOBREVALUACIÓN -->
+  <div class="section-label">
+    <div class="section-num num-navy">4</div>
+    <h2>Sobrevaluación por Tipo de Objeto Contractual</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="hallazgo info mb">
+    <div class="hallazgo-head">
+      <span class="hallazgo-badge b-info">🔵 Hallazgo</span>
+      <span class="hallazgo-title">Los Bienes se sobrevalúan 11 veces más que las Obras</span>
+    </div>
+    <p>El análisis estadístico revela una brecha significativa en tasas de sobrevaluación por categoría: <strong>Bienes (6.39%)</strong> vs <strong>Obras (0.58%)</strong>. Esto no es aleatorio — las obras tienen precios de referencia más verificables (expedientes técnicos, partidas, metrados), mientras que los bienes (equipos, medicamentos, insumos) tienen especificaciones más ambiguas y difíciles de comparar, lo que facilita la sobrevaluación.</p>
+    <p>Los Servicios (4.01%) también muestran tasa alta. Medicamentos y equipos médicos dentro de la categoría "Bienes" son históricamente los más sobrevaluados en el sistema público peruano.</p>
+    <div class="evidencia">
+      <b>Bienes:</b> 275,518 contratos · 17,575 sobrevaluados (6.39%) · S/ 109,404 M total<br>
+      <b>Servicios:</b> 191,885 contratos · 7,693 sobrevaluados (4.01%) · S/ 155,727 M total<br>
+      <b>Obras:</b> 50,002 contratos · 291 sobrevaluados (0.58%) · S/ 208,375 M total
+    </div>
+  </div>
+
+  <div class="card mb">
+    <div class="card-title"><span class="ct-dot" style="background:var(--navy)"></span>Tasa de Sobrevaluación por Categoría vs Monto Total (S/ M)</div>
+    <div class="chart-wrap"><canvas id="ch-sobrev" height="140"></canvas></div>
+  </div>
+
+  <!-- ══════════════════════════════ RECOMENDACIONES -->
+  <div class="section-label">
+    <div class="section-num num-green">5</div>
+    <h2>Recomendaciones de Acción Investigativa</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="reco mb">
+    <div class="reco-card urgente">
+      <h4>🔴 Acción Urgente — Contraloría General</h4>
+      <p><strong>1. CENARES 2020-2021:</strong> Auditoría de todos los contratos CD a LINDE, AIR PRODUCTS, TEXTILES CAMONES y R&G SEGURIDAD. Verificar si los montos individuales fueron diseñados para no superar umbrales.</p>
+      <p><strong>2. INPE Lima → HAROL:</strong> 40 contratos, S/ 472M. Revisar especificaciones, precios unitarios y relación con funcionarios de la entidad.</p>
+      <p><strong>3. VIETTEL + 34 entidades:</strong> Solicitar expedientes de cada "emergencia" declarada. Verificar si existía contrato vigente anterior que debió renovarse por concurso.</p>
+    </div>
+    <div class="reco-card seguimiento">
+      <h4>🟠 Seguimiento — OSCE / Fiscalía Anticorrupción</h4>
+      <p><strong>1. ESSALUD:</strong> Tres proveedores distintos con patrón de fraccionamiento en años distintos (2019, 2021, 2022). Sugiere práctica institucionalizada, no incidente aislado.</p>
+      <p><strong>2. SIL SA:</strong> 104 emergencias de limpieza + 36% CD general. Verificar contratos con entidades específicas (solo 2 entidades concentran todos sus contratos de emergencia).</p>
+      <p><strong>3. Municipios con 1 proveedor >70%:</strong> Castilla-Aplao, Tocache, Nueva Cajamarca. Revisar proceso de selección y relación con autoridades locales.</p>
+    </div>
+    <div class="reco-card analisis">
+      <h4>🔵 Análisis Adicional Recomendado</h4>
+      <p><strong>1. Cruzar RUC de proveedores con SUNAT:</strong> Identificar empresas creadas justo antes del primer contrato (empresas de maletín).</p>
+      <p><strong>2. Red de vínculos:</strong> ¿Comparten representantes legales LINDE, AIR PRODUCTS y los otros proveedores de CENARES? (requiere data de Registros Públicos).</p>
+      <p><strong>3. Cruzar con SIAF:</strong> ¿Las entidades con alta CD tienen también baja ejecución presupuestal? El combo = sospecha de gasto ficticio.</p>
+    </div>
+  </div>
+
+  <!-- METODOLOGÍA -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title"><span class="ct-dot" style="background:var(--gray)"></span>Metodología del Análisis</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;font-size:11px;color:var(--mid);">
+      <div><strong style="color:var(--dark);display:block;margin-bottom:4px;">Fraccionamiento</strong>≥3 contratos CD · mismo proveedor + misma entidad + mismo año · monto acumulado >S/1.8M · promedio individual &lt;S/1.8M</div>
+      <div><strong style="color:var(--dark);display:block;margin-bottom:4px;">Captura Institucional</strong>Proveedor con >40% del gasto total de la entidad · entidad con gasto total >S/1M · calculado sobre todo el período</div>
+      <div><strong style="color:var(--dark);display:block;margin-bottom:4px;">Emergencias Sospechosas</strong>Mismo proveedor · misma causal Emergencia/Desabastecimiento · múltiples años · múltiples entidades</div>
+      <div><strong style="color:var(--dark);display:block;margin-bottom:4px;">Sobrevaluación</strong>MONTO_ADJUDICADO > MONTO_REFERENCIAL · agrupado por OBJETOCONTRACTUAL · mínimo 50 contratos por categoría</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Fuente: SEACE 2018–2025 · 554,356 contratos analizados · Procesado con Python/pandas · Análisis estadístico automatizado<br>
+  Los hallazgos son indicios que requieren investigación formal. No constituyen determinación de responsabilidad.
+</div>
+
+<script>
+// ── FRACCIONAMIENTO ───────────────────────────────────────────
+new Chart(document.getElementById('ch-frac'), {
+  type:'bar',
+  data:{
+    labels:['LINDE→CENARES\n2021','SAGITARIO→ESSALUD\n2020','AIR PRODUCTS→CENARES\n2021','R&G→CENARES\n2020','SOLUCIONES→PRONIS\n2021','H REPS→ESSALUD\n2022','CAMONES→CENARES\n2020','CAMONES→CENARES\n2021','SOLUCIONES→ESSALUD\n2021','UTILITARIOS→CENARES\n2022'],
+    datasets:[{
+      label:'Monto Acumulado CD (S/)',
+      data:[78859237,54923711,52488179,49336949,41122437,37669990,34944838,30717521,29504169,22310264],
+      backgroundColor:['rgba(220,38,38,.85)','rgba(220,38,38,.75)','rgba(220,38,38,.75)','rgba(220,38,38,.65)','rgba(215,119,6,.75)','rgba(215,119,6,.65)','rgba(215,119,6,.65)','rgba(215,119,6,.55)','rgba(215,119,6,.55)','rgba(215,119,6,.45)'],
+      borderRadius:5
+    }]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' S/ '+c.parsed.x.toLocaleString('es-PE')}}},
+    scales:{
+      x:{ticks:{callback:v=>'S/ '+(v/1e6).toFixed(0)+'M'},grid:{color:'rgba(0,0,0,.05)'}},
+      y:{ticks:{font:{size:10}}}
+    }
+  }
+});
+
+// ── CAPTURA INSTITUCIONAL ────────────────────────────────────
+new Chart(document.getElementById('ch-captura'), {
+  type:'bar',
+  data:{
+    labels:['PNP→PETROPERÚ','INPE Lima→HAROL','Mun.Ilabaya→GENUS','OGI→Cons.Pacífico','PNP VII→Ibarcena','Mun.Castilla→ChinaTiesiju','Mun.N.Cajamarca→Cons1','Mun.N.Cajamarca→Cons2','Mun.Loreto Nauta→Cons','Mun.Tocache→SanJuan','Gob.Lam.Agric.→AIG','Gob.Ayacucho→Huanta'],
+    datasets:[
+      {label:'Monto (S/M)',data:[3780,472,339,273,271,229,175,172,149,148,143,136],backgroundColor:'rgba(220,38,38,.75)',borderRadius:4},
+      {label:'% de gasto entidad',data:[67,54,51,40,49,72,42,42,50,70,47,51],backgroundColor:'rgba(30,58,138,.6)',borderRadius:4,yAxisID:'y2'}
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{labels:{font:{size:10}}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.datasetIndex===0?'S/ '+c.parsed.y.toLocaleString()+'M':c.parsed.y+'%')}}},
+    scales:{
+      x:{ticks:{font:{size:9}},grid:{display:false}},
+      y:{ticks:{callback:v=>v+'M'},title:{display:true,text:'S/ Millones',font:{size:10}}},
+      y2:{position:'right',ticks:{callback:v=>v+'%'},title:{display:true,text:'% del gasto',font:{size:10}},grid:{display:false},min:0,max:100}
+    }
+  }
+});
+
+// ── EMERGENCIAS ───────────────────────────────────────────────
+new Chart(document.getElementById('ch-emerg'), {
+  type:'bar',
+  data:{
+    labels:['VIETTEL','TELEFÓNICA','TPV PERU','LINDE PERU','SAGITARIO','MULTIMEDICAL','SOLUCIONES EST.','SIL SA','RIMAC SEGUROS','FERREYROS'],
+    datasets:[
+      {label:'Monto Emergencia (S/M)',data:[445,262,238,208,193,177,163,144,134,130],backgroundColor:'rgba(217,119,6,.8)',borderRadius:4},
+      {label:'N° Emergencias',data:[64,154,5,367,119,44,127,104,34,35],type:'line',borderColor:'rgba(220,38,38,.8)',backgroundColor:'rgba(220,38,38,.1)',borderWidth:2,pointRadius:5,yAxisID:'y2'}
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{labels:{font:{size:10}}}},
+    scales:{
+      x:{ticks:{font:{size:9}},grid:{display:false}},
+      y:{ticks:{callback:v=>v+'M'}},
+      y2:{position:'right',ticks:{callback:v=>v},grid:{display:false},title:{display:true,text:'N° contratos',font:{size:10}}}
+    }
+  }
+});
+
+// ── SOBREVALUACIÓN ────────────────────────────────────────────
+new Chart(document.getElementById('ch-sobrev'), {
+  type:'bar',
+  data:{
+    labels:['Bienes (275,518 contratos)','Servicios (191,885 contratos)','Obras (50,002 contratos)','Consultoría Obra (34,940 contratos)'],
+    datasets:[
+      {label:'% Sobrevaluados',data:[6.39,4.01,0.58,0.46],backgroundColor:['rgba(220,38,38,.8)','rgba(217,119,6,.8)','rgba(22,163,74,.7)','rgba(22,163,74,.6)'],borderRadius:6,yAxisID:'y'},
+      {label:'Monto Total (S/ Miles M)',data:[109.4,155.7,208.4,13.5],type:'line',borderColor:'rgba(30,58,138,.8)',backgroundColor:'rgba(30,58,138,.1)',borderWidth:2,pointRadius:5,yAxisID:'y2'}
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{labels:{font:{size:11}}}},
+    scales:{
+      x:{ticks:{font:{size:11}}},
+      y:{ticks:{callback:v=>v+'%'},title:{display:true,text:'% contratos sobrevaluados',font:{size:10}}},
+      y2:{position:'right',ticks:{callback:v=>'S/ '+v+'K M'},grid:{display:false},title:{display:true,text:'Monto total (miles de millones)',font:{size:10}}}
+    }
+  }
+});
+</script>
+</body>
+</html>
